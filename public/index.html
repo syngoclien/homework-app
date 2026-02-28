@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nộp Bài Tập</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #18181f;
+    --surface2: #222230;
+    --border: #2e2e3e;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --text: #e8e8f0;
+    --text2: #9090aa;
+    --text3: #5a5a72;
+    --radius: 14px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* === NAV === */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px;
+    background: rgba(15,15,19,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700; font-size: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 8px 18px; border-radius: 8px; border: none;
+    background: transparent; color: var(--text2);
+    font-family: 'Be Vietnam Pro', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .nav-tab:hover { background: var(--surface2); color: var(--text); }
+  .nav-tab.active { background: var(--accent); color: #fff; }
+  .nav-right { display: flex; gap: 10px; align-items: center; }
+  #adminBadge {
+    display: none; align-items: center; gap: 6px;
+    background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 20px; padding: 4px 12px; font-size: 13px; color: var(--accent);
+  }
+  #adminBadge.show { display: flex; }
+  .btn-sm {
+    padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--text2); font-size: 13px;
+    cursor: pointer; transition: all 0.2s; font-family: 'Be Vietnam Pro', sans-serif;
+  }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* === PAGES === */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* === HERO === */
+  .hero {
+    text-align: center; padding: 64px 24px 48px;
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(108,99,255,0.12), transparent);
+  }
+  .hero-badge {
+    display: inline-block; margin-bottom: 16px;
+    background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 20px; padding: 5px 16px; font-size: 13px; color: var(--accent);
+    font-weight: 600; letter-spacing: 0.5px;
+  }
+  .hero h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 800; line-height: 1.2; margin-bottom: 12px; }
+  .hero h1 span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { color: var(--text2); font-size: 16px; max-width: 480px; margin: 0 auto 32px; }
+
+  /* === FORM CARD === */
+  .container { max-width: 640px; margin: 0 auto; padding: 0 24px 64px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text3); margin-bottom: 18px;
+  }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+  select, input[type=text], input[type=password], input[type=url] {
+    width: 100%; padding: 11px 14px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 14px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none; appearance: none;
+  }
+  select:focus, input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+  }
+  select option { background: var(--surface2); }
+
+  .task-list { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .task-item {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .task-label {
+    min-width: 90px; font-size: 13px; font-weight: 600; color: var(--text2);
+    padding-top: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .task-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; background: rgba(108,99,255,0.2);
+    border-radius: 6px; font-size: 11px; font-weight: 700; color: var(--accent);
+    margin-right: 6px; flex-shrink: 0; margin-top: 12px;
+  }
+
+  .btn {
+    width: 100%; padding: 13px; margin-top: 8px;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    border: none; border-radius: 10px; color: #fff;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    transition: all 0.2s; letter-spacing: 0.3px;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(108,99,255,0.4); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn.secondary {
+    background: var(--surface2); color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  .btn.secondary:hover { border-color: var(--accent); color: var(--accent); box-shadow: none; }
+  .btn.danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+  .btn.success { background: linear-gradient(135deg, var(--accent3), #059669); }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    padding: 14px 20px; border-radius: 12px;
+    font-size: 14px; font-weight: 600; max-width: 320px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: #1a3a2a; border: 1px solid #2d6a4a; color: var(--accent3); }
+  .toast.error { background: #3a1a1a; border: 1px solid #6a2d2d; color: #f87171; }
+  .toast.info { background: #1a1f3a; border: 1px solid #2d3a6a; color: #93c5fd; }
+
+  /* === REPORT TABLE === */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    padding: 12px 14px; text-align: left;
+    background: var(--surface2); color: var(--text2);
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    white-space: nowrap; border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px; border-bottom: 1px solid rgba(46,46,62,0.5);
+    color: var(--text); vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(108,99,255,0.05); }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;
+  }
+  .badge.done { background: rgba(67,233,123,0.15); color: var(--accent3); border: 1px solid rgba(67,233,123,0.3); }
+  .badge.pending { background: rgba(255,101,132,0.12); color: var(--accent2); border: 1px solid rgba(255,101,132,0.25); }
+  .badge.count { background: rgba(108,99,255,0.15); color: var(--accent); border: 1px solid rgba(108,99,255,0.3); min-width: 40px; }
+  a.link-cell {
+    color: var(--accent); text-decoration: none; font-size: 12px;
+    display: block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  a.link-cell:hover { text-decoration: underline; }
+
+  /* === ADMIN PANEL === */
+  .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .admin-grid { grid-template-columns: 1fr; } }
+  .list-items { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; max-height: 260px; overflow-y: auto; }
+  .list-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: var(--surface2); border-radius: 8px;
+    border: 1px solid var(--border); font-size: 13px;
+  }
+  .list-item .del-btn {
+    border: none; background: none; color: var(--text3); cursor: pointer;
+    font-size: 16px; padding: 0 4px; transition: color 0.2s; line-height: 1;
+  }
+  .list-item .del-btn:hover { color: var(--accent2); }
+  .input-row { display: flex; gap: 8px; }
+  .input-row input { flex: 1; }
+  .input-row .add-btn {
+    padding: 0 16px; background: var(--accent); border: none; border-radius: 10px;
+    color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    font-family: 'Be Vietnam Pro', sans-serif; transition: all 0.2s;
+  }
+  .input-row .add-btn:hover { background: #8b5cf6; }
+
+  /* === LOGIN === */
+  .login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(108,99,255,0.08), transparent);
+  }
+  .login-card { width: 360px; }
+  .login-logo {
+    text-align: center; font-family: 'Space Mono', monospace;
+    font-size: 20px; font-weight: 700; margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .login-sub { text-align: center; color: var(--text3); font-size: 13px; margin-bottom: 24px; }
+
+  .empty-state {
+    text-align: center; padding: 32px; color: var(--text3); font-size: 14px;
+  }
+  .empty-state .icon { font-size: 36px; margin-bottom: 8px; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-box {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; text-align: center;
+  }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--accent); font-family: 'Space Mono', monospace; }
+  .stat-label { font-size: 11px; color: var(--text3); margin-top: 2px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .section-title { font-size: 14px; font-weight: 700; color: var(--text); }
+
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+    border-radius: 50%; animation: spin 0.6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .progress-bar-wrap { background: var(--surface2); border-radius: 20px; height: 6px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.4s ease; }
+
+  .admin-full { max-width: 900px; margin: 0 auto; padding: 32px 24px 64px; }
+  .big-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="mainNav">
+  <div class="nav-logo">📚 BàiTập</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('submit')">Nộp bài</button>
+    <button class="nav-tab" onclick="showPage('report')">Báo cáo</button>
+    <button class="nav-tab" onclick="showPage('admin')">Admin</button>
+  </div>
+  <div class="nav-right">
+    <div id="adminBadge">⚡ Admin</div>
+    <button class="btn-sm" id="logoutBtn" style="display:none" onclick="logout()">Đăng xuất</button>
+  </div>
+</nav>
+
+<!-- =================== PAGE: SUBMIT =================== -->
+<div id="page-submit" class="page active">
+  <div class="hero">
+    <div class="hero-badge">✦ Hệ thống nộp bài</div>
+    <h1>Nộp <span>bài tập</span> của bạn</h1>
+    <p>Chọn tên, điền link bài làm cho từng nhiệm vụ rồi nhấn gửi.</p>
+  </div>
+  <div class="container">
+    <div class="card">
+      <div class="card-title">👤 Học viên</div>
+      <label>Chọn tên của bạn</label>
+      <select id="studentSelect" onchange="loadStudentTasks()">
+        <option value="">-- Chọn tên --</option>
+      </select>
+    </div>
+
+    <div id="tasksSection" style="display:none">
+      <div class="card">
+        <div class="card-title">📋 Nhiệm vụ</div>
+        <div class="task-list" id="taskList"></div>
+      </div>
+      <button class="btn" onclick="submitAll()" id="submitBtn">
+        🚀 Gửi bài tập
+      </button>
+    </div>
+
+    <div id="emptyTaskMsg" style="display:none">
+      <div class="card">
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          Chưa có nhiệm vụ nào. Admin vui lòng thêm nhiệm vụ trước.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: REPORT =================== -->
+<div id="page-report" class="page">
+  <div class="hero">
+    <div class="hero-badge">📊 Thống kê</div>
+    <h1>Báo cáo <span>tiến độ</span></h1>
+    <p>Tổng quan bài đã nộp của tất cả học viên.</p>
+  </div>
+  <div class="container" style="max-width:900px">
+    <div id="reportStats" class="stats-row"></div>
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">📋 Chi tiết theo học viên</span>
+        <button class="btn-sm" onclick="loadReport()">🔄 Làm mới</button>
+      </div>
+      <div id="reportContent">
+        <div class="empty-state"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: ADMIN =================== -->
+<div id="page-admin" class="page">
+
+  <!-- LOGIN FORM -->
+  <div id="loginSection" class="login-wrap">
+    <div class="card login-card">
+      <div class="login-logo">⚡ Admin Panel</div>
+      <div class="login-sub">Đăng nhập để quản lý hệ thống</div>
+      <label>Tên đăng nhập</label>
+      <input type="text" id="loginUser" placeholder="admin" style="margin-bottom:12px">
+      <label>Mật khẩu</label>
+      <input type="password" id="loginPass" placeholder="••••••••" style="margin-bottom:4px"
+             onkeydown="if(event.key==='Enter') doLogin()">
+      <button class="btn" onclick="doLogin()" style="margin-top:14px">Đăng nhập</button>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="adminSection" style="display:none">
+    <div class="admin-full">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px">
+        <div>
+          <h2 style="font-size:22px;font-weight:800">⚙️ Quản lý hệ thống</h2>
+          <p style="color:var(--text3);font-size:13px;margin-top:4px">Quản lý học viên, nhiệm vụ và xem bài nộp</p>
+        </div>
+        <button class="btn success" style="width:auto;padding:10px 20px" onclick="syncSheets()">
+          📊 Sync Google Sheets
+        </button>
+      </div>
+
+      <div class="admin-grid">
+        <!-- Students -->
+        <div class="card">
+          <div class="card-title">👥 Danh sách học viên</div>
+          <div class="list-items" id="adminStudentList"></div>
+          <div class="input-row">
+            <input type="text" id="newStudentInput" placeholder="Tên học viên..." onkeydown="if(event.key==='Enter') addStudent()">
+            <button class="add-btn" onclick="addStudent()">+ Thêm</button>
+          </div>
+        </div>
+
+        <!-- Tasks -->
+        <div class="card">
+          <div class="card-title">📋 Danh sách nhiệm vụ</div>
+          <div class="list-items" id="adminTaskList"></div>
+          <div class="input-row">
+            <input type="text" id="newTaskInput" placeholder="Tên nhiệm vụ..." onkeydown="if(event.key==='Enter') addTask()">
+            <button class="add-btn" onclick="addTask()">+ Thêm</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0">
+        <div class="section-header">
+          <span class="section-title">📨 Tất cả bài đã nộp</span>
+          <button class="btn-sm" onclick="loadAdminSubmissions()">🔄 Làm mới</button>
+        </div>
+        <div class="big-table-wrap">
+          <div id="adminSubmissionsContent">
+            <div class="empty-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STATE =====
+let currentStudentId = null;
+let allTasks = [];
+let isAdmin = false;
+
+// ===== TOAST =====
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===== PAGE NAV =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event?.target?.classList.add('active');
+  if (name === 'report') loadReport();
+  if (name === 'admin') checkAdminSession();
+}
+
+// ===== STUDENT PAGE =====
+async function initStudentPage() {
+  const res = await fetch('/api/students');
+  const students = await res.json();
+  const sel = document.getElementById('studentSelect');
+  sel.innerHTML = '<option value="">-- Chọn tên --</option>';
+  students.forEach(s => {
+    sel.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+  });
+}
+
+async function loadStudentTasks() {
+  const sel = document.getElementById('studentSelect');
+  currentStudentId = sel.value;
+  if (!currentStudentId) {
+    document.getElementById('tasksSection').style.display = 'none';
+    document.getElementById('emptyTaskMsg').style.display = 'none';
+    return;
+  }
+
+  const [tasksRes, subsRes] = await Promise.all([
+    fetch('/api/tasks'),
+    fetch(`/api/submissions/${currentStudentId}`)
+  ]);
+  allTasks = await tasksRes.json();
+  const subs = await subsRes.json();
+  const subMap = {};
+  subs.forEach(s => subMap[s.task_id] = s.link);
+
+  if (allTasks.length === 0) {
+    document.getElementById('tasksSection').style.display = 'none';
+    document.getElementById('emptyTaskMsg').style.display = 'block';
+    return;
+  }
+  document.getElementById('emptyTaskMsg').style.display = 'none';
+
+  const list = document.getElementById('taskList');
+  list.innerHTML = allTasks.map(t => `
+    <div class="task-item">
+      <span class="task-num">${t.order_num}</span>
+      <div class="task-label">${t.name}</div>
+      <input type="url" id="task-${t.id}"
+        placeholder="Dán link bài làm..."
+        value="${subMap[t.id] || ''}"
+        style="flex:1"
+      >
+    </div>
+  `).join('');
+  document.getElementById('tasksSection').style.display = 'block';
+}
+
+async function submitAll() {
+  if (!currentStudentId) return;
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Đang gửi...';
+
+  let submitted = 0, errors = 0;
+  for (const t of allTasks) {
+    const link = document.getElementById(`task-${t.id}`)?.value?.trim();
+    if (!link) continue;
+    const res = await fetch('/api/submit', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ student_id: currentStudentId, task_id: t.id, link })
+    });
+    if (res.ok) submitted++; else errors++;
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🚀 Gửi bài tập';
+
+  if (submitted > 0 && errors === 0) showToast(`✅ Đã nộp ${submitted} bài thành công!`, 'success');
+  else if (submitted > 0) showToast(`⚠️ Nộp ${submitted} bài, ${errors} lỗi link`, 'info');
+  else if (errors > 0) showToast('❌ Link không hợp lệ, kiểm tra lại', 'error');
+  else showToast('Không có bài nào để nộp', 'info');
+}
+
+// ===== REPORT PAGE =====
+async function loadReport() {
+  document.getElementById('reportContent').innerHTML = '<div class="empty-state"><div class="spinner"></div></div>';
+  document.getElementById('reportStats').innerHTML = '';
+
+  const res = await fetch('/api/report');
+  const { report, tasks } = await res.json();
+
+  if (!report.length) {
+    document.getElementById('reportContent').innerHTML = '<div class="empty-state"><div class="icon">📭</div>Chưa có dữ liệu</div>';
+    return;
+  }
+
+  const totalSubs = report.reduce((a, r) => a + r.total_submitted, 0);
+  const maxSubs = report.reduce((a, r) => a + r.total_tasks, 0);
+  const pct = maxSubs ? Math.round(totalSubs / maxSubs * 100) : 0;
+
+  document.getElementById('reportStats').innerHTML = `
+    <div class="stat-box"><div class="stat-num">${report.length}</div><div class="stat-label">Học viên</div></div>
+    <div class="stat-box"><div class="stat-num">${tasks.length}</div><div class="stat-label">Nhiệm vụ</div></div>
+    <div class="stat-box"><div class="stat-num">${pct}%</div><div class="stat-label">Hoàn thành</div></div>
+  `;
+
+  const taskCols = tasks.map(t => `<th>N${t.order_num}: ${t.name}</th>`).join('');
+  const rows = report.map(r => {
+    const taskCells = tasks.map(t => {
+      const info = r.tasks.find(x => x.task_id === t.id);
+      return info?.link
+        ? `<td><a class="link-cell" href="${info.link}" target="_blank" title="${info.link}">🔗 Xem bài</a></td>`
+        : `<td><span class="badge pending">—</span></td>`;
+    }).join('');
+    return `<tr>
+      <td><strong>${r.student_name}</strong></td>
+      ${taskCells}
+      <td>
+        <span class="badge count">${r.total_submitted}/${r.total_tasks}</span>
+        <div class="progress-bar-wrap" style="margin-top:6px">
+          <div class="progress-bar" style="width:${r.total_tasks ? r.total_submitted/r.total_tasks*100 : 0}%"></div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('reportContent').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Học viên</th>${taskCols}<th>Tiến độ</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+// ===== ADMIN =====
+async function checkAdminSession() {
+  const res = await fetch('/api/admin/check');
+  const { isAdmin: ia } = await res.json();
+  isAdmin = ia;
+  if (ia) {
+    showAdminDashboard();
+  } else {
+    document.getElementById('loginSection').style.display = 'flex';
+    document.getElementById('adminSection').style.display = 'none';
+  }
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUser').value;
+  const password = document.getElementById('loginPass').value;
+  const res = await fetch('/api/admin/login', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ username, password })
+  });
+  if (res.ok) {
+    isAdmin = true;
+    showAdminDashboard();
+    showToast('✅ Đăng nhập thành công', 'success');
+  } else {
+    showToast('❌ Sai tài khoản hoặc mật khẩu', 'error');
+  }
+}
+
+function showAdminDashboard() {
+  document.getElementById('loginSection').style.display = 'none';
+  document.getElementById('adminSection').style.display = 'block';
+  document.getElementById('adminBadge').classList.add('show');
+  document.getElementById('logoutBtn').style.display = 'block';
+  loadAdminData();
+}
+
+async function logout() {
+  await fetch('/api/admin/logout', { method: 'POST' });
+  isAdmin = false;
+  document.getElementById('adminBadge').classList.remove('show');
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('loginSection').style.display = 'flex';
+  document.getElementById('adminSection').style.display = 'none';
+  showToast('Đã đăng xuất', 'info');
+}
+
+async function loadAdminData() {
+  await Promise.all([loadAdminStudents(), loadAdminTasks(), loadAdminSubmissions()]);
+}
+
+async function loadAdminStudents() {
+  const res = await fetch('/api/admin/students');
+  const students = await res.json();
+  const list = document.getElementById('adminStudentList');
+  list.innerHTML = students.length ? students.map(s => `
+    <div class="list-item">
+      <span>👤 ${s.name}</span>
+      <button class="del-btn" onclick="deleteStudent(${s.id})">✕</button>
+    </div>`).join('') : '<div class="empty-state" style="padding:16px">Chưa có học viên</div>';
+}
+
+async function loadAdminTasks() {
+  const res = await fetch('/api/admin/tasks');
+  const tasks = await res.json();
+  const list = document.getElementById('adminTaskList');
+  list.innerHTML = tasks.length ? tasks.map(t => `
+    <div class="list-item">
+      <span><span style="color:var(--accent);font-weight:700;margin-right:6px">N${t.order_num}</span>${t.name}</span>
+      <button class="del-btn" onclick="deleteTask(${t.id})">✕</button>
+    </div>`).join('') : '<div class="empty-state" style="padding:16px">Chưa có nhiệm vụ</div>';
+}
+
+async function loadAdminSubmissions() {
+  const res = await fetch('/api/admin/submissions');
+  const subs = await res.json();
+  const wrap = document.getElementById('adminSubmissionsContent');
+  if (!subs.length) {
+    wrap.innerHTML = '<div class="empty-state" style="padding:32px"><div class="icon">📭</div>Chưa có bài nộp nào</div>';
+    return;
+  }
+  const rows = subs.map(s => `<tr>
+    <td><strong>${s.student_name}</strong></td>
+    <td><span style="color:var(--accent);font-weight:700">N${s.order_num}</span> ${s.task_name}</td>
+    <td><a class="link-cell" href="${s.link}" target="_blank">${s.link}</a></td>
+    <td style="color:var(--text3);font-size:12px;white-space:nowrap">${new Date(s.submitted_at).toLocaleString('vi-VN')}</td>
+  </tr>`).join('');
+  wrap.innerHTML = `<table>
+    <thead><tr><th>Học viên</th><th>Nhiệm vụ</th><th>Link bài nộp</th><th>Thời gian</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+async function addStudent() {
+  const input = document.getElementById('newStudentInput');
+  const name = input.value.trim();
+  if (!name) return;
+  const res = await fetch('/api/admin/students', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name })
+  });
+  if (res.ok) {
+    input.value = '';
+    showToast(`✅ Đã thêm "${name}"`, 'success');
+    await loadAdminStudents();
+    await initStudentPage();
+  } else {
+    const { error } = await res.json();
+    showToast('❌ ' + error, 'error');
+  }
+}
+
+async function addTask() {
+  const input = document.getElementById('newTaskInput');
+  const name = input.value.trim();
+  if (!name) return;
+  const res = await fetch('/api/admin/tasks', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name })
+  });
+  if (res.ok) {
+    input.value = '';
+    showToast(`✅ Đã thêm nhiệm vụ "${name}"`, 'success');
+    await loadAdminTasks();
+  } else {
+    const { error } = await res.json();
+    showToast('❌ ' + error, 'error');
+  }
+}
+
+async function deleteStudent(id) {
+  if (!confirm('Xóa học viên này? Tất cả bài nộp của họ cũng sẽ bị xóa.')) return;
+  await fetch(`/api/admin/students/${id}`, { method: 'DELETE' });
+  showToast('🗑️ Đã xóa học viên', 'info');
+  await loadAdminStudents();
+  await initStudentPage();
+}
+
+async function deleteTask(id) {
+  if (!confirm('Xóa nhiệm vụ này? Tất cả bài nộp liên quan cũng sẽ bị xóa.')) return;
+  await fetch(`/api/admin/tasks/${id}`, { method: 'DELETE' });
+  showToast('🗑️ Đã xóa nhiệm vụ', 'info');
+  await loadAdminTasks();
+}
+
+async function syncSheets() {
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang sync...';
+  const res = await fetch('/api/admin/sync-sheets', { method: 'POST' });
+  btn.disabled = false;
+  btn.textContent = '📊 Sync Google Sheets';
+  if (res.ok) showToast('✅ Đã đồng bộ Google Sheets!', 'success');
+  else {
+    const { error } = await res.json();
+    showToast('❌ ' + error, 'error');
+  }
+}
+
+// ===== INIT =====
+initStudentPage();
+</script>
+</body>
+</html>
